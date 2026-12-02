@@ -485,8 +485,13 @@ func (cli *Client) handleStatusNotification(ctx context.Context, node *waBinary.
 		cli.Log.Debugf("Status notifcation did not contain child with tag 'set'")
 		return
 	}
-	status, ok := child.Content.([]byte)
-	if !ok {
+	var status []byte
+	switch content := child.Content.(type) {
+	case []byte:
+		status = content
+	case nil:
+		// An empty <set> is an about cleared: an empty status, not an error.
+	default:
 		cli.Log.Warnf("Set status notification has unexpected content (%T)", child.Content)
 		return
 	}
